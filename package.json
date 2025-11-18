@@ -1,0 +1,28 @@
+{
+    "name": "converter",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "dev": "node server.js",
+        "build:css": "postcss src/css/input.css -o public/css/styles.css",
+        "watch:css": "postcss src/css/input.css -o public/css/styles.css --watch"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "module",
+    "dependencies": {
+        "express": "^5.1.0",
+        "fluent-ffmpeg": "^2.1.3",
+        "multer": "^2.0.2",
+        "sharp": "^0.34.4"
+    },
+    "devDependencies": {
+        "@tailwindcss/postcss": "^4.1.14",
+        "postcss": "^8.5.6",
+        "postcss-cli": "^11.0.1",
+        "tailwindcss": "^4.1.14"
+    }
+}

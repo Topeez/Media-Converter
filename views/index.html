@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Video & Image Converter</title>
+        <link href="/css/styles.css" rel="stylesheet" />
+    </head>
+    <body class="p-8 min-h-screen">
+        <div class="mx-auto max-w-4xl">
+            <h1 class="mb-8 font-bold text-white text-4xl text-center">
+                Media Converter
+            </h1>
+
+            <!-- Video Converter Section -->
+            <div class="bg-divs shadow mb-8 p-6 border-subtle rounded-2xl">
+                <h2 class="mb-4 font-semibold text-primary-300 text-2xl">
+                    Video Converter
+                </h2>
+                <form id="videoForm" class="space-y-4">
+                    <div>
+                        <label class="block mb-2 font-medium text-sm"
+                            >Select Video File</label
+                        >
+                        <input
+                            type="file"
+                            id="videoFile"
+                            accept="video/*"
+                            class="block p-2 border border-gray-300 rounded-lg w-full text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-medium text-sm"
+                            >Output Format</label
+                        >
+                        <select
+                            id="videoFormat"
+                            class="block p-2 border border-gray-300 rounded-lg w-full"
+                        >
+                            <option value="mp4">MP4</option>
+                            <option value="avi">AVI</option>
+                            <option value="mkv">MKV</option>
+                            <option value="mov">MOV</option>
+                            <option value="webm">WebM</option>
+                            <option value="flv">FLV</option>
+                        </select>
+                    </div>
+                    <button
+                        type="submit"
+                        class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg text-white"
+                    >
+                        Convert Video
+                    </button>
+                    <div id="videoStatus" class="text-sm"></div>
+                </form>
+            </div>
+
+            <!-- Image Converter Section -->
+            <div class="bg-divs shadow mb-8 p-6 border-subtle rounded-2xl">
+                <h2 class="mb-4 font-semibold text-primary-300 text-2xl">
+                    Image Converter
+                </h2>
+                <form id="imageForm" class="space-y-4">
+                    <div>
+                        <label
+                            class="block mb-2 font-medium text-primary-300 text-sm"
+                            >Select Image File</label
+                        >
+                        <input
+                            type="file"
+                            id="imageFile"
+                            accept="image/*"
+                            class="block p-2 border border-gray-300 rounded-lg w-full text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-medium text-sm"
+                            >Output Format</label
+                        >
+                        <select
+                            id="imageFormat"
+                            class="block p-2 border border-gray-300 rounded-lg w-full"
+                        >
+                            <option value="png">PNG</option>
+                            <option value="jpg">JPG</option>
+                            <option value="webp">WebP</option>
+                            <option value="avif">AVIF</option>
+                            <option value="tiff">TIFF</option>
+                        </select>
+                    </div>
+                    <button
+                        type="submit"
+                        class="bg-green-600 hover:bg-green-700 px-6 py-2 rounded-lg text-white"
+                    >
+                        Convert Image
+                    </button>
+                    <div id="imageStatus" class="text-sm"></div>
+                </form>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="hidden bg-white shadow p-6 rounded-lg">
+                <h2 class="mb-4 font-semibold text-primary-300 text-2xl">
+                    Converted Files
+                </h2>
+                <div id="resultsList" class="space-y-2"></div>
+            </div>
+        </div>
+
+        <script>
+            // Video conversion handler
+            document
+                .getElementById("videoForm")
+                .addEventListener("submit", async (e) => {
+                    e.preventDefault();
+
+                    const fileInput = document.getElementById("videoFile");
+                    const format = document.getElementById("videoFormat").value;
+                    const statusDiv = document.getElementById("videoStatus");
+
+                    if (!fileInput.files[0]) {
+                        statusDiv.textContent = "Please select a video file";
+                        statusDiv.className = "text-sm text-red-600";
+                        return;
+                    }
+
+                    const formData = new FormData();
+                    formData.append("video", fileInput.files[0]);
+                    formData.append("format", format);
+
+                    statusDiv.textContent =
+                        "Converting video... This may take a while.";
+                    statusDiv.className = "text-sm text-blue-600";
+
+                    try {
+                        const response = await fetch("/convert-video", {
+                            method: "POST",
+                            body: formData,
+                        });
+
+                        const result = await response.json();
+
+                        if (result.success) {
+                            statusDiv.textContent =
+                                "Video converted successfully!";
+                            statusDiv.className = "text-sm text-green-600";
+                            addDownloadLink(
+                                result.filename,
+                                result.downloadUrl
+                            );
+                        } else {
+                            statusDiv.textContent = "Error: " + result.error;
+                            statusDiv.className = "text-sm text-red-600";
+                        }
+                    } catch (error) {
+                        statusDiv.textContent = "Error: " + error.message;
+                        statusDiv.className = "text-sm text-red-600";
+                    }
+                });
+
+            // Image conversion handler
+            document
+                .getElementById("imageForm")
+                .addEventListener("submit", async (e) => {
+                    e.preventDefault();
+
+                    const fileInput = document.getElementById("imageFile");
+                    const format = document.getElementById("imageFormat").value;
+                    const statusDiv = document.getElementById("imageStatus");
+
+                    if (!fileInput.files[0]) {
+                        statusDiv.textContent = "Please select an image file";
+                        statusDiv.className = "text-sm text-red-600";
+                        return;
+                    }
+
+                    const formData = new FormData();
+                    formData.append("image", fileInput.files[0]);
+                    formData.append("format", format);
+
+                    statusDiv.textContent = "Converting image...";
+                    statusDiv.className = "text-sm text-blue-600";
+
+                    try {
+                        const response = await fetch("/convert-image", {
+                            method: "POST",
+                            body: formData,
+                        });
+
+                        const result = await response.json();
+
+                        if (result.success) {
+                            statusDiv.textContent =
+                                "Image converted successfully!";
+                            statusDiv.className = "text-sm text-green-600";
+                            addDownloadLink(
+                                result.filename,
+                                result.downloadUrl
+                            );
+                        } else {
+                            statusDiv.textContent = "Error: " + result.error;
+                            statusDiv.className = "text-sm text-red-600";
+                        }
+                    } catch (error) {
+                        statusDiv.textContent = "Error: " + error.message;
+                        statusDiv.className = "text-sm text-red-600";
+                    }
+                });
+
+            // Add download link to results
+            function addDownloadLink(filename, url) {
+                const resultsDiv = document.getElementById("results");
+                const resultsList = document.getElementById("resultsList");
+
+                resultsDiv.classList.remove("hidden");
+
+                const link = document.createElement("div");
+                link.className =
+                    "flex items-center justify-between p-3 bg-gray-50 rounded";
+                link.innerHTML = `
+        <span class="font-medium text-sm">${filename}</span>
+        <a href="${url}" download class="bg-blue-600 hover:bg-blue-700 px-4 py-1 rounded text-white text-sm">
+          Download
+        </a>
+      `;
+
+                resultsList.insertBefore(link, resultsList.firstChild);
+            }
+        </script>
+    </body>
+</html>

@@ -1,0 +1,34 @@
+@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap");
+
+@theme inline {
+    --font-lato: var(--lato);
+    --color-divs: var(--background-divs);
+    --color-app: var(--background-app);
+    --color-subtle: var(--border-subtle);
+    --color-primary-300: var(--primary-300);
+}
+
+:root {
+    --lato: "Lato", sans-serif;
+    --background-divs: #16181d;
+    --background-app: #1c1f26;
+    --border-subtle: #52587a;
+    --primary-300: #46aec5;
+}
+
+@layer utilities {
+    .border-subtle {
+        @apply border border-subtle/20;
+    }
+}
+
+@layer base {
+    * {
+        @apply font-lato border-subtle;
+    }
+
+    body {
+        @apply bg-app;
+    }
+}
